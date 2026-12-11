@@ -1,0 +1,27 @@
+import pytest
+from models import Book, AudioBook, Library
+SAMPLE = [
+    Book("Пикник на обочине", "Стругацкие", 1972, "фантастика"),
+    Book("Обитаемый остров", "Стругацкие", 1972, "ФАНТАСТИКА", read=True),
+    Book("Мастер и Маргарита", "Булгаков", 1967, "роман", read=True),
+]
+@pytest.mark.parametrize("title, author", [
+    ("А", "Б"),
+    ("Пикник на обочине", "Стругацкие"),
+])
+def test_add_and_find(title, author):
+    lib = Library()
+    lib.add(Book(title, author, 2000, "тест"))
+    assert lib.find(author)[0].title == title
+@pytest.mark.parametrize("q, expected", [
+    ("стругацкие", ["Пикник на обочине", "Обитаемый остров"]),
+    ("остров", ["Обитаемый остров"]),
+    ("МАРГАРИТА", ["Мастер и Маргарита"]),
+    ("нет такой книги", []),
+    ("", []),
+])
+def test_find(q, expected):
+    lib = Library()
+    for b in SAMPLE:
+        lib.add(b)
+    assert [b.title for b in lib.find(q)] == expected
